@@ -3,24 +3,25 @@ import { useTodos } from '../Context/TodoContext';
 
 const TodoInput: React.FC = () => {
   const [text, setText] = useState('');
-  const { dispatch } = useTodos();
+  const { addTodo } = useTodos();
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!text.trim()) return;
-    dispatch({ type: 'ADD_TODO', payload: text });
+    addTodo(text);
     setText('');
   };
 
   return (
-    <form onSubmit={handleSubmit}>
-      <input
-        value={text}
-        onChange={e => setText(e.target.value)}
-        placeholder="Add a new task"
-      />
-      <button type="submit">Add</button>
-    </form>
+    <form onSubmit={handleSubmit} style={{ marginBottom: '1rem' }}>
+        <input
+          type="text"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder="Add a new todo"
+        />
+        <button type="submit">Add</button>
+      </form>
   );
 };
 

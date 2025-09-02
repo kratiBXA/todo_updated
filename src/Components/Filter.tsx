@@ -1,14 +1,12 @@
 import React from 'react';
 import { useTodos } from '../Context/TodoContext';
-import type { Filter as FilterType } from '../types/todo';
+//import type { Filter as FilterType } from '../types/todo';
 
 const Filter: React.FC = () => {
   const {
     state: { filter },
-    dispatch,
+    setFilter,
   } = useTodos();
-
-  const setFilter = (f: FilterType) => dispatch({ type: 'SET_FILTER', payload: f });
 
   return (
     <div className="filter-buttons">

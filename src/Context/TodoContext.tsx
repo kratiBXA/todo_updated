@@ -1,71 +1,68 @@
-import React, { createContext, useContext, useReducer, useEffect } from 'react';
+import React, { createContext, useContext, useEffect, useState } from 'react';
 import type { Todo, Filter } from '../types/todo';
-
-type Action =
-  | { type: 'ADD_TODO'; payload: string }
-  | { type: 'REMOVE_TODO'; payload: string }
-  | { type: 'TOGGLE_TODO'; payload: string }
-  | { type: 'SET_FILTER'; payload: Filter };
 
 interface State {
   todos: Todo[];
   filter: Filter;
 }
-
-const initialState: State = {
-  todos: [],
-  filter: 'all',
-};
-
 const TodoContext = createContext<{
   state: State;
-  dispatch: React.Dispatch<Action>;
-}>({
-  state: initialState,
-  dispatch: () => null,
-});
-
-function reducer(state: State, action: Action): State {
-  switch (action.type) {
-    case 'ADD_TODO':
-      const newTodo: Todo = {
-        id: crypto.randomUUID(),
-        text: action.payload,
-        completed: false,
-      };
-      return { ...state, todos: [newTodo, ...state.todos] };
-
-    case 'REMOVE_TODO':
-      return { ...state, todos: state.todos.filter(todo => todo.id !== action.payload) };
-
-    case 'TOGGLE_TODO':
-      return {
-        ...state,
-        todos: state.todos.map(todo =>
-          todo.id === action.payload ? { ...todo, completed: !todo.completed } : todo
-        ),
-      };
-
-    case 'SET_FILTER':
-      return { ...state, filter: action.payload };
-
-    default:
-      return state;
-  }
-}
+  addTodo: (text: string) => void;
+  removeTodo: (id: string) => void;
+  toggleTodo: (id: string) => void;
+  setFilter: (filter: Filter) => void;
+}>(null!);
 
 export const TodoProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [state, dispatch] = useReducer(reducer, initialState, () => {
-    const persisted = localStorage.getItem('todos');
-    return persisted ? { ...initialState, todos: JSON.parse(persisted) } : initialState;
-  });
+  const [todos, setTodos] = useState<Todo[]>([]);
+  const [filter, setFilter] = useState<Filter>('all');
 
   useEffect(() => {
-    localStorage.setItem('todos', JSON.stringify(state.todos));
-  }, [state.todos]);
+    const stored = localStorage.getItem('todos');
+    if (stored) {
+      setTodos(JSON.parse(stored));
+    }
+  },[]);
+
+  useEffect(() => {
+    localStorage.setItem('todos', JSON.stringify(todos));
+  }, [todos]);
+
+  const addTodo = (text: string) => {
+    const trimmed = text.trim();
+    if (!trimmed) return;
+
+    const newTodo: Todo = {
+      id: Date.now().toString(),
+      text: trimmed,
+      completed: false,
+    };
+
+    setTodos(prev => [newTodo, ...prev]);
+  };
+
+  const removeTodo = (id: string) => {
+    setTodos(prev => prev.filter(todo => todo.id !== id));
+  };
+
+  const toggleTodo = (id: string) => {
+    setTodos(prev =>
+      prev.map(todo =>
+        todo.id === id ? { ...todo, completed: !todo.completed } : todo
+      )
+    );
+  };
 
   return (
-    <TodoContext.Provider value={{ state, dispatch }}>
+    <TodoContext.Provider
+      value={{
+        state: { todos, filter },
+        addTodo,
+        removeTodo,
+        toggleTodo,
+        setFilter,
+      }}
+    >
       {children}
     </TodoContext.Provider>
   );
